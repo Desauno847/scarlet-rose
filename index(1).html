@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050303">
+  <title>Scarlet Rose</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #050303;
+      color: #ff2424;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    main {
+      width: min(96vw, 760px);
+      padding: 22px 8px;
+      text-align: center;
+    }
+    .rose-wrap {
+      display: inline-block;
+      max-width: 100%;
+      transform-origin: 50% 65%;
+      animation: bloom 5.8s cubic-bezier(.2,.75,.2,1) both;
+    }
+    pre {
+      margin: 0;
+      display: inline-block;
+      text-align: left;
+      white-space: pre;
+      font: 600 clamp(5px, 1.65vw, 12px)/1.12 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: .015em;
+      color: #ff2525;
+      text-shadow: 0 0 4px #ff1717, 0 0 11px #b00000, 0 0 22px #650000;
+      animation: glow 3.8s ease-in-out infinite alternate;
+    }
+    .stem { color: #e51d1d; }
+    .hint {
+      margin-top: 24px;
+      color: #8d2929;
+      font: 11px/1.5 ui-monospace, monospace;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: appear 1.2s ease 4.7s forwards;
+    }
+    @keyframes bloom {
+      0% { opacity: 0; transform: scale(.72); clip-path: inset(48% 42% 42% 42%); filter: blur(5px); }
+      55% { opacity: 1; clip-path: inset(0); filter: blur(0); }
+      100% { transform: scale(1); clip-path: inset(0); filter: blur(0); }
+    }
+    @keyframes glow {
+      from { text-shadow: 0 0 3px #ff1717, 0 0 8px #9b0000; }
+      to { text-shadow: 0 0 5px #ff3333, 0 0 14px #c00000, 0 0 25px #650000; }
+    }
+    @keyframes appear { to { opacity: 1; } }
+    @media (max-width: 420px) {
+      main { width: 100vw; padding-inline: 2px; }
+      pre { font-size: clamp(4px, 1.55vw, 6.5px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rose-wrap, pre, .hint { animation: none; opacity: 1; transform: none; clip-path: none; filter: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="rose-wrap" aria-label="Красная роза из символов">
+<pre>
+                         .-====-.
+                    _.-'  _/ \_  `-._
+                 .-'    _/  ___  \_    `-.
+              .-'     _/ .-'   `-. \_     `-.
+            .'      _/ .-'  .---.  `-. \_      `.
+           /      _/  /   .'  _  `.   \  \_      \
+          /     _/   /   / .-' `-. \   \   \_     \
+         ;    _/    ;   | /  .-.  \ |   ;    \_    ;
+         |  _/      |   | | (   ) | |   |      \_  |
+         |_/        ;   \ \ `-' / /   ;        \_|
+         /           \   `-.___.-'   /           \
+        /      .------`-.         .-'------.      \
+       ;    .-'          `-------'          `-.    ;
+       | .-'       _..---.       .---.._       `-. |
+       |/       .-'  _.-'  `-._.-'  `-._ `-.       \|
+       ;      .'  .-'   _..---.._   `-. `.  `.      ;
+        \    /  .'   .-'  _   _  `-.   `.  \    /
+         `--'  /   .'   .' `-' `.   `.   \  `--'
+              ;   /   .'  .---.  `.   \   ;
+              |  ;   /   /     \   \   ;  |
+              |  |  ;   ;       ;   ;  |  |
+               \  \  \   \     /   /  /  /
+                `-.`-.`-._`---'_.-'_.-'
+                    `---._____.---'
+                         ||
+                         ||
+                    _____||_____
+                  .'     ||     `.
+                 /   _.-'  `-._   \
+                /_.-'          `-._\
+                       /\
+                      /  \
+                     /____\
+</pre>
+    </div>
+    <div class="hint">SCARLET ROSE</div>
+  </main>
+</body>
+</html>
