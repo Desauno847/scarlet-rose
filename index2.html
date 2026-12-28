@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Для тебя ❤️</title>
+<meta name="claude:search" content="Анимация распускающейся объёмной красной розы с надписью «люблю тебя». Кнопка распускает розу и снова собирает её в бутон.">
+<meta name="theme-color" content="#0d0306">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0306}
+body{background:radial-gradient(circle at 50% 42%,#3b0a17,#0d0306 70%)}
+button{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(4% + env(safe-area-inset-bottom,0px));padding:14px 30px;border:1px solid #ff5c7e;border-radius:999px;background:#4a0b1c;color:#ffe3e8;font:italic 600 22px 'Cormorant Garamond',Georgia,serif;white-space:nowrap;cursor:pointer}
+button:active{background:#7a1230}
+button:focus-visible{outline:2px solid #ffe3e8;outline-offset:3px}
+canvas{display:block;width:100%;height:100%}
+h1{position:fixed;left:0;right:0;bottom:calc(4% + 72px + env(safe-area-inset-bottom,0px));margin:0;padding:0 12px;text-align:center;
+font:italic 600 clamp(38px,12vw,68px) 'Cormorant Garamond',Georgia,serif;color:#ffe3e8;text-shadow:0 0 22px #e81c4a;
+opacity:0;transform:translateY(12px);transition:opacity 1.6s,transform 1.6s}
+h1.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Распускающаяся красная роза"></canvas>
+<h1 id="t">люблю тебя ❤️</h1>
+<button id="b" type="button">Собрать бутон</button>
+<script>
+const c=document.getElementById('c'),title=document.getElementById('t');
+const gl=c.getContext('webgl',{antialias:true,alpha:true});
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const VS=`attribute vec3 P,Nn;attribute vec3 I;uniform vec2 S,O;varying vec3 n,i;
+const float ce=.62,se=.785;
+vec3 view(vec3 p){return vec3(p.x,p.z*ce+p.y*se,p.z*se-p.y*ce);}
+void main(){vec3 q=view(P);n=view(Nn);i=I;float w=1.-q.z*.16;
+gl_Position=vec4((q.x*S.x)+O.x*w,(q.y-.08)*S.y+O.y*w,-q.z*.4*w,w);}`;
+const FS=`precision mediump float;varying vec3 n,i;
+void main(){
+ float u=i.x,v=i.y,k=i.z;
+ vec3 N=normalize(n);bool back=N.z<0.;if(back)N=-N;
+ vec3 L=normalize(vec3(-.45,.65,.6));
+ float d=clamp((dot(N,L)+.35)/1.35,0.,1.);
+ vec3 col;
+ if(k<0.){col=mix(vec3(.03,.11,.04),vec3(.2,.4,.13),d)*(.8+.2*cos(v*22.));}
+ else{
+  col=mix(vec3(.16,0.,.025),vec3(.82,.015,.09),d*d*.6+d*.4);
+  float vein=sin(v*38.+sin(u*7.+k*9.)*2.)*.5+sin(v*91.+u*5.)*.5;
+  col*=1.+vein*.05*u;
+  col*=mix(.3+.25*k,1.,smoothstep(0.,.75,u));
+  col*=1.-.18*smoothstep(.5,1.,abs(v))*(1.-u);
+  col+=vec3(.55,.08,.14)*pow(1.-N.z,3.)*.55;
+  col+=vec3(.3,.05,.08)*smoothstep(.93,1.,u);
+  col+=vec3(1.,.5,.55)*pow(max(dot(N,normalize(L+vec3(0,0,1))),0.),18.)*.1;
+  if(back)col*=vec3(.9,1.1,1.15);
+ }
+ gl_FragColor=vec4(col,1.);
+}`;
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+
+const PET=36,SEP=5,U=18,V=18,R=V+1,C=U+1,PER=R*C,TOTAL=PET+SEP;
+const data=new Float32Array(TOTAL*PER*9),idx=[],grid=new Float32Array(PER*3);
+for(let k=0;k<TOTAL;k++)for(let j=0;j<V;j++)for(let i=0;i<U;i++){
+  const a=k*PER+j*C+i,b=a+C;idx.push(a,b,a+1,b,b+1,a+1);
+}
+const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
+const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);
+[['P',0],['Nn',12],['I',24]].forEach(([name,off])=>{const l=gl.getAttribLocation(pr,name);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,36,off)});
+const uS=gl.getUniformLocation(pr,'S'),uO=gl.getUniformLocation(pr,'O');
+
+const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);
+function build(k,p,spin){
+  const sepal=k>=PET, t=sepal?1:k/(PET-1);
+  const a=sepal?(k-PET)*1.2566+spin+.4:k*2.39996+spin;
+  const o=ease(clamp((p-(1-t)*.4)/.6));
+  const tilt=sepal?.3+1.75*ease(clamp(p*2)):-.5+(.12*t+1.85*Math.pow(t,1.7))*o+.22*t;
+  const len=sepal?1.15:.55+.68*t+.05*Math.sin(k*5.1), half=sepal?.34:1.9-.85*t;
+  for(let j=0;j<=V;j++){
+    const v=j/V*2-1, av=Math.abs(v);
+    const L=sepal?len*(1-.25*av):len*(1-.2*Math.pow(av,3.5)-.045*Math.pow(1-av,10)*t);
+    let r=sepal?.08:.015+.13*t, z=sepal?-.3:-.27*t;
+    for(let i=0;i<=U;i++){
+      const u=i/U;
+      const w=sepal?half*Math.pow(1-u,.8)+.01:half*Math.pow(Math.sin(Math.PI*(.09+.71*u)),.55);
+      const th=a+v*w;
+      const wave=sepal?0:t*u*u*u*(.022*Math.sin(v*8+k*3)+.012*Math.sin(v*17+k));
+      const roll=sepal?0:.11*t*o*u*u*Math.pow(av,4);
+      const rr=r+roll+wave*.7;
+      const n=(j*C+i)*3;
+      grid[n]=Math.cos(th)*rr;grid[n+1]=Math.sin(th)*rr;grid[n+2]=z+wave-roll*.4;
+      const m=(i+.5)/U;
+      const phi=1.45*(1-m)*(1-m*.35)+tilt*m+(sepal?.5:1.15*t*o)*Math.pow(m,5);
+      r+=Math.sin(phi)*L/U;z+=Math.cos(phi)*L/U;
+    }
+  }
+  for(let j=0;j<=V;j++)for(let i=0;i<=U;i++){
+    const n=(j*C+i)*3;
+    const a0=(j*C+Math.max(i-1,0))*3,a1=(j*C+Math.min(i+1,U))*3;
+    const b0=(Math.max(j-1,0)*C+i)*3,b1=(Math.min(j+1,V)*C+i)*3;
+    const ex=grid[a1]-grid[a0],ey=grid[a1+1]-grid[a0+1],ez=grid[a1+2]-grid[a0+2];
+    const fx=grid[b1]-grid[b0],fy=grid[b1+1]-grid[b0+1],fz=grid[b1+2]-grid[b0+2];
+    const o9=(k*PER+j*C+i)*9;
+    data.set([grid[n],grid[n+1],grid[n+2],ey*fz-ez*fy,ez*fx-ex*fz,ex*fy-ey*fx,i/U,j/V*2-1,sepal?-1:t],o9);
+  }
+}
+let W,H,p=still?1:0,open=true,last=performance.now();
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;gl.viewport(0,0,c.width,c.height)}
+addEventListener('resize',size);size();
+const btn=document.getElementById('b');
+btn.addEventListener('click',()=>{open=!open;btn.textContent=open?'Собрать бутон':'Распустить'});
+gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
+function frame(now){
+  const step=Math.max(0,Math.min(now-last,50))/6000;last=now;
+  p=still?+open:clamp(p+(open?step:-step));
+  title.classList.toggle('on',open&&p>.8);
+  const spin=still?0:Math.sin(now/4200)*.16+(1-ease(p))*.9;
+  for(let k=0;k<TOTAL;k++)build(k,p,spin);
+  const scale=Math.min(W*.37,H*.25)*(.75+.25*ease(p));
+  gl.uniform2f(uS,scale*2/W,scale*2/H);gl.uniform2f(uO,0,.12);
+  gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
