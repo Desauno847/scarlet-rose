@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ёлка для тебя ❤️</title>
+<meta name="claude:search" content="Анимация объёмной украшенной новогодней ёлки с горящей гирляндой, падающим снегом и надписью «С Новым годом!», на которой лежит снег. Кнопка зажигает и гасит гирлянду.">
+<meta name="theme-color" content="#06101f">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#06101f}
+body{background:radial-gradient(circle at 50% 45%,#173256,#06101f 72%)}
+canvas{position:fixed;left:0;top:0;width:100%;height:100%;touch-action:none}
+button{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(4% + env(safe-area-inset-bottom,0px));padding:14px 28px;border:1px solid #ffd36b;border-radius:999px;background:#10233f;color:#fff3d6;font:italic 600 22px 'Cormorant Garamond',Georgia,serif;white-space:nowrap;cursor:pointer}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<canvas id="g"></canvas>
+<canvas id="c" role="img" aria-label="Украшенная ёлка с гирляндой под снегом"></canvas>
+<button id="b" type="button">Погасить гирлянду</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),b=document.getElementById('b');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches,R=Math.random,TAU=Math.PI*2;
+let W,H,on=true,glow=0;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+const txt=document.createElement('canvas'),tg=txt.getContext('2d');
+let caps=[],ta=0,gone=0,ty=0;
+const FONT=n=>`italic 600 ${n}px 'Cormorant Garamond',Georgia,serif`;
+function label(){
+  const msg='С Новым годом!';let n=Math.min(72,W*.14);tg.font=FONT(n);
+  n*=Math.min(1,(W-28)/tg.measureText(msg).width);
+  txt.width=W|0;txt.height=Math.ceil(n*1.8);ty=H-150-txt.height/2;
+  tg.font=FONT(n);tg.textAlign='center';tg.textBaseline='middle';tg.shadowColor='#ff3d63';tg.shadowBlur=18;tg.fillStyle='#fff0f2';
+  tg.fillText(msg,txt.width/2,txt.height/2);
+  const d=tg.getImageData(0,0,txt.width,txt.height).data,A=(i,j)=>d[(j*txt.width+i)*4+3];
+  caps=[];
+  for(let i=1;i<txt.width;i+=2)for(let j=4;j<txt.height;j++)
+    if(A(i,j)>170&&A(i,j-3)<120)caps.push({x:i,y:ty+j-1,r:1.1+R()*1.5,in:R()*.8,wait:R()*.9,dx:0,dy:0,v:0,w:(R()-.5)*24});
+}
+addEventListener('resize',()=>{size();label()});size();label();
+document.fonts.load(FONT(40),'С Новым годом').then(label);
+b.onclick=()=>{on=!on;if(on)for(const f of caps)if(f.dy){f.in=R()*.8;f.dx=f.dy=f.v=0}b.textContent=on?'Погасить гирлянду':'Зажечь гирлянду'};
+
+const ren=new THREE.WebGLRenderer({canvas:document.getElementById('g'),antialias:true,alpha:true});
+ren.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,1,200),tree=new THREE.Group();scene.add(tree);
+scene.add(new THREE.HemisphereLight(0xbcd4ff,0x14231a,.75));
+const sun=new THREE.DirectionalLight(0xfff0dc,.8);sun.position.set(-6,10,9);scene.add(sun);
+const warm=new THREE.PointLight(0xffc36b,.8,18);warm.position.set(0,4,5);scene.add(warm);
+const mesh=(geo,mat,px=0,py=0,pz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(px,py,pz);tree.add(m);return m};
+const lam=c=>new THREE.MeshLambertMaterial({color:c});
+mesh(new THREE.CylinderGeometry(.35,.45,1.6,12),lam(0x5a3319),0,.2);
+mesh(new THREE.ConeGeometry(2,8.6,24),lam(0x0b2a17),0,5.1);
+mesh(new THREE.CylinderGeometry(4.3,4.6,.25,40),lam(0xdfeaff),0,-.7);
+// лапа из отдельных иголок
+const v=[];
+for(let i=0;i<46;i++){
+  const u=i/46,side=i%2?1:-1,len=.55*(1-u*.55),lift=(R()-.4)*.3;
+  v.push(u,0,0, u+.07,0,0, u+.16+R()*.08,lift,side*len*(.6+R()*.5));
+}
+const ng=new THREE.BufferGeometry();ng.setAttribute('position',new THREE.Float32BufferAttribute(v,3));ng.computeVertexNormals();
+const N=620,needles=new THREE.InstancedMesh(ng,new THREE.MeshLambertMaterial({side:THREE.DoubleSide}),N),o=new THREE.Object3D(),col=new THREE.Color();
+const radius=h=>3.7*(1-h)+.15;
+for(let i=0;i<N;i++){
+  const h=1-Math.sqrt((i+.5)/N),a=i*2.39996,L=radius(h)*(.82+R()*.3);
+  o.position.set(0,1+h*9+(R()-.5)*.3,0);
+  o.rotation.set((R()-.5)*.5,-a,-.34+h*.6+(R()-.5)*.25,'YZX');
+  o.scale.set(L,1,.6+.6*(1-h));o.updateMatrix();needles.setMatrixAt(i,o.matrix);
+  needles.setColorAt(i,col.setHSL(.37+R()*.05,.5,.17+R()*.14));
+}
+tree.add(needles);
+const at=(h,a,k)=>{const r=radius(h)*k;return [Math.cos(a)*r,1+h*9-.34*r,Math.sin(a)*r]};
+const bg=new THREE.SphereGeometry(1,20,16);
+const bm=[0xd81535,0xf0ac2c,0x2a74d8,0xdfe4ee,0x9a34c4].map(c=>new THREE.MeshPhongMaterial({color:c,shininess:110,specular:0xffffff,emissive:c,emissiveIntensity:.18}));
+for(let i=0;i<130;i++){
+  const h=.02+.88*(1-Math.sqrt((i+.5)/130));
+  mesh(bg,bm[i%5],...at(h,i*2.39996+1,.92+R()*.14)).scale.setScalar(.16+R()*.11);
+}
+const gc=document.createElement('canvas');gc.width=gc.height=64;
+const gx=gc.getContext('2d'),gr=gx.createRadialGradient(32,32,0,32,32,32);
+gr.addColorStop(0,'#fff');gr.addColorStop(.2,'rgba(255,255,255,.6)');gr.addColorStop(1,'rgba(255,255,255,0)');
+gx.fillStyle=gr;gx.fillRect(0,0,64,64);
+const glowTex=new THREE.CanvasTexture(gc),lamps=[];
+const sprite=(c,size)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:c,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));m.scale.setScalar(size);tree.add(m);return m};
+const wire=[];
+for(let i=0;i<170;i++){
+  const f=i/170,pos=at(.01+.93*f-.012*Math.abs(Math.sin(i*.6)),f*Math.PI*12,1.06);
+  wire.push(new THREE.Vector3(...pos));
+  const c=[0xffd257,0xff4d5e,0x53b7ff,0x66ee8a][i%4],l=sprite(c,.75);l.position.set(...pos);
+  mesh(bg,new THREE.MeshBasicMaterial({color:c}),...pos).scale.setScalar(.06);
+  lamps.push({l,ph:i%4*1.6+f*9});
+}
+tree.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(wire),new THREE.LineBasicMaterial({color:0x1c3a26})));
+const sh=new THREE.Shape();
+for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,r=i%2?.32:.75;sh[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
+mesh(new THREE.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:true,bevelSize:.06,bevelThickness:.08,bevelSegments:2}),new THREE.MeshPhongMaterial({color:0xffd45a,emissive:0xb8860b,shininess:90}),0,10.55,-.1);
+const starGlow=sprite(0xffd257,2.8);starGlow.position.set(0,10.55,0);
+function fit(){
+  const th=Math.min(H*.54,W*1.35),d=12*H/th/(2*Math.tan(17.5*Math.PI/180));
+  ren.setSize(W,H,false);cam.aspect=W/H;
+  cam.position.set(0,5+d*.24,d*.97);cam.lookAt(0,5,0);
+  cam.setViewOffset(W,H,0,H/2-(H*.66-th/2),W,H);
+}
+addEventListener('resize',fit);fit();
+// вращение пальцем
+let drag=null,spin=0;
+c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(drag===null)return;const dx=e.clientX-drag;drag=e.clientX;tree.rotation.y+=dx*.01;spin=dx*.3};
+c.onpointerup=c.onpointercancel=()=>{drag=null};
+const flakes=Array.from({length:240},()=>({x:R(),y:R(),z:.25+R()*.75,p:R()*TAU}));
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(now-last,50)/1000;last=now;
+  glow+=((on?1:0)-glow)*Math.min(1,dt*4);
+  x.clearRect(0,0,W,H);
+  const snow=front=>{for(const f of flakes){
+    if((f.z>.8)!==front)continue;
+    if(!still){f.y+=dt*(.03+.09*f.z);f.x+=Math.sin(now/1400+f.p)*dt*.015;if(f.y>1.02){f.y=-.02;f.x=R()}}
+    x.fillStyle=`rgba(255,255,255,${.25+f.z*.65})`;x.beginPath();x.arc(f.x*W,f.y*H,f.z*f.z*3.2,0,TAU);x.fill();
+  }};
+  snow(false);
+  if(drag===null){tree.rotation.y+=dt*((still?0:.35)+spin);spin*=Math.pow(.1,dt)}
+  for(const {l,ph} of lamps)l.material.opacity=glow*(still?1:.65+.35*Math.sin(now/330+ph));
+  starGlow.material.opacity=glow*.8;warm.intensity=glow*.8;
+  ren.render(scene,cam);
+  snow(true);
+  ta=Math.max(0,Math.min(1,ta+(on?dt/1.2:-dt/1.2)));
+  gone=on?0:gone+(ta===0?dt:0);
+  x.globalAlpha=ta;x.drawImage(txt,(W-txt.width)/2,ty);x.globalAlpha=1;
+  x.fillStyle='#f4f9ff';
+  for(const f of caps){
+    if(on){f.dx=f.dy=f.v=0;f.in=Math.max(-.01,f.in-dt*.35)}
+    else if(gone>f.wait&&f.in<.8){f.v+=dt*260;f.dy+=f.v*dt;f.dx+=f.w*dt}
+    const grow=Math.max(0,Math.min(1,(.8-f.in)*3)),y=f.y+f.dy;
+    if(!grow||y>H+5)continue;
+    x.beginPath();x.arc(f.x+(W-txt.width)/2+f.dx,y,f.r*grow,0,TAU);x.fill();
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
